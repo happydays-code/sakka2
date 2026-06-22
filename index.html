@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>絵本作家スタイル診断 - 深淵の物語</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background: radial-gradient(circle at 50% 0%, #005b96 0%, #003366 50%, #001f3f 100%);
+            min-height: 100vh;
+            color: #fff;
+            font-family: "游明朝", YuMincho, "Hiragino Mincho ProN", "HiraMinProN-W3", serif;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+            border-radius: 2rem;
+        }
+        .btn-gold {
+            background: linear-gradient(135deg, #bf953f 0%, #fcf6ba 50%, #b38728 100%);
+            transition: transform 0.3s ease, opacity 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            border: none;
+            color: #2c1e0f;
+            display: block;
+            text-decoration: none;
+            width: 100%;
+            text-align: center;
+        }
+        .btn-gold:hover {
+            transform: translateY(-2px);
+            opacity: 0.9;
+        }
+        .black-border-label {
+            border: 2px solid #000;
+            padding: 4px 16px;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, 0.1);
+            color: #000;
+            font-weight: bold;
+            font-size: 0.9rem;
+            margin-top: 8px;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4 md:p-8">
+
+    <div id="app" class="container max-w-xl glass-card p-8 md:p-12">
+        <div id="quiz-area">
+            <h1 class="text-2xl md:text-3xl font-light mb-8 tracking-widest text-[#f4d03f]">内なる物語を見つける旅</h1>
+            <div id="question-num" class="text-white/60 text-sm mb-4 tracking-widest"></div>
+            <p id="question-text" class="text-xl md:text-2xl mb-8 leading-relaxed"></p>
+            <div id="options" class="flex flex-col gap-4"></div>
+        </div>
+
+        <div id="result-area" class="hidden text-center">
+            <h2 id="result-title" class="text-2xl md:text-3xl text-[#f4d03f] mb-6 font-bold"></h2>
+            <div id="result-content" class="text-lg mb-8 leading-relaxed text-white/90"></div>
+            
+            <div id="cta-button-container" class="mt-8"></div>
+
+            <button class="mt-8 text-sm underline opacity-50 hover:opacity-100 transition-opacity" onclick="location.reload()">最初から診断し直す</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            { q: "Q1. ぽっかり空いた休日。お出かけするならどこに行きたい？", o: ["神社仏閣", "大きな公園", "美術館・カフェ", "都心スポット", "図書館"] },
+            { q: "Q2. ちょっとご褒美のランチ。一番惹かれるメニューは？", o: ["和食", "洋食", "フレンチ", "スパイスグルメ", "オーガニック"] },
+            { q: "Q3. リラックスタイムの過ごし方は？", o: ["日記を書く", "おしゃべり", "好きな映像の世界へ", "思考の整理", "役立つ情報を読む"] },
+            { q: "Q4. あなたの「テーマカラー」は？", o: ["アースカラー", "オレンジ", "ラベンダー", "ネイビー", "グリーン"] },
+            { q: "Q5. 友人への相談ポジションは？", o: ["聞き役", "励ます役", "直感のアイデア出し", "整理役", "寄り添い役"] },
+            { q: "Q6. 作品を作る原動力は？", o: ["人生の整理", "日常の記録", "世界観の表現", "価値の伝達", "誰かの背中押し"] },
+            { q: "Q7. 最初に手渡したい相手は？", o: ["自分自身", "我が子", "すべての人", "お客様", "親や子"] },
+            { q: "Q8. 今のハードルは？", o: ["言語化", "時間不足", "絵心", "魅力の伝達", "直接の伝達"] },
+            { q: "Q9. 読者に抱いてほしい気持ちは？", o: ["温かい気持ち", "安心感", "感動", "信頼", "明日への活力"] },
+            { q: "Q10. 絵本出版を一言でいうと？", o: ["人生の棚卸し", "タイムカプセル", "魔法", "ブランディング", "道標"] }
+        ];
+
+        const results = {
+            "A": { label: "人生の語り手", title: "【人生の語り手】型作家", text: "あなたの物語は、人生の軌跡を繋ぐ「紙の絵本」にすることがぴったりです。", url: "https://megu-aoki.com/p/r/H4aE5Yif" },
+            "B": { label: "愛情伝道師", title: "【愛情伝道師】型作家", text: "親子の宝物タイムを永遠に残しましょう。ページをめくる温もりがあなたの作品には必要です。", url: "https://megu-aoki.com/p/r/nmXzScXW" },
+            "C": { label: "世界観クリエイター", title: "【世界観クリエイター】型作家", text: "頭の中にある美しい世界観を、絵本という形にしてみませんか？物語を形にする魔法がここにあります。", url: "https://megu-aoki.com/p/r/ri3ktVbN" },
+            "D": { label: "ビジネスマイスター", title: "【ビジネスマイスター】型作家", text: "あなたのコンテンツを絵本にするのは、最も洗練された戦略です。最強のツールを一緒に作りましょう。", url: "https://megu-aoki.com/p/r/cfvxGFZ8" },
+            "E": { label: "教育・サポーター", title: "【教育・サポーター】型作家", text: "教育の想いを絵本に込めて、親子の道標を作りましょう。お守りのような一冊で支えませんか？", url: "https://megu-aoki.com/p/r/Vl4HujtH" }
+        };
+
+        let currentQ = 0;
+        let scores = {A:0, B:0, C:0, D:0, E:0};
+
+        function showQuestion() {
+            if(currentQ >= quizData.length) return showResult();
+            document.getElementById('question-num').innerText = `Stage ${currentQ + 1} / 10`;
+            document.getElementById('question-text').innerText = quizData[currentQ].q;
+            const opt = document.getElementById('options');
+            opt.innerHTML = '';
+            const types = ['A', 'B', 'C', 'D', 'E'];
+            quizData[currentQ].o.forEach((txt, i) => {
+                const b = document.createElement('button');
+                b.className = 'w-full p-4 border border-white/20 rounded-full hover:bg-white/10 transition-all text-left';
+                b.innerText = txt;
+                b.onclick = () => { 
+                    scores[types[i]]++; 
+                    currentQ++; 
+                    showQuestion(); 
+                };
+                opt.appendChild(b);
+            });
+        }
+
+        function showResult() {
+            document.getElementById('quiz-area').style.display = 'none';
+            document.getElementById('result-area').style.display = 'block';
+            let maxKey = 'A';
+            let maxVal = -1;
+            for(let k in scores) {
+                if(scores[k] > maxVal) { maxVal = scores[k]; maxKey = k; }
+            }
+            const res = results[maxKey];
+            document.getElementById('result-title').innerText = res.title;
+            document.getElementById('result-content').innerHTML = `<p class="mb-8">${res.text}</p>`;
+            document.getElementById('cta-button-container').innerHTML = `
+                <a href="${res.url}" class="btn-gold py-6 px-6 rounded-2xl flex flex-col items-center justify-center gap-2 font-bold text-lg">
+                    <span>あなたの「${res.label}」完全ガイド</span>
+                    <span class="black-border-label">さらに詳しい結果を知る</span>
+                </a>
+            `;
+        }
+        showQuestion();
+    </script>
+</body>
+</html>
